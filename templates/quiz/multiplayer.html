@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -41,7 +41,7 @@
     <div class="container">
         <div class="lobby-container">
             <div class="text-center mb-4">
-                <h2>👥 Multiplayer Quiz Lobby</h2>
+                <h2>≡ƒæÑ Multiplayer Quiz Lobby</h2>
                 <p>Wait for other players to join...</p>
             </div>
 
@@ -152,7 +152,7 @@
         // Try both common websocket paths (with and without trailing slash) for robustness
         async function connectSocket(){
             const proto = (location.protocol === 'https:') ? 'wss' : 'ws';
-            const host = location.host;
+            const host = location.hostname + ':8000';
             const paths = [`${proto}://${host}/ws/quiz/`, `${proto}://${host}/ws/quiz`];
             let s = null;
             let lastErr = null;
@@ -170,19 +170,18 @@
             if(!s) throw lastErr || 'unable to connect';
             socket = s;
 
-            socket.addEventListener('open', ()=>{
-                appendLog('WebSocket open');
-                try{
-                    if(!room){
-                        socket.send(JSON.stringify({action:'create', num_questions:5, topics:[], player:player}));
-                    }else{
-                        socket.send(JSON.stringify({action:'join', room:room, player:player}));
-                    }
-                    document.getElementById('status').textContent = 'Connecting...';
-                }catch(e){
-                    appendLog('Send failed: '+e);
+            // Socket is already open, send immediately
+            appendLog('Sending message...');
+            try{
+                if(!room){
+                    socket.send(JSON.stringify({action:'create', num_questions:5, topics:[], player:player}));
+                }else{
+                    socket.send(JSON.stringify({action:'join', room:room, player:player}));
                 }
-            });
+                document.getElementById('status').textContent = 'Waiting for response...';
+            }catch(e){
+                appendLog('Send failed: '+e);
+            }
 
             socket.addEventListener('message', (ev)=>{
                 try{
@@ -226,7 +225,7 @@
                         showQuestion(payload || msg);
                     }else if(eventName === 'answer_result'){
                         const r = document.getElementById('results');
-                        r.innerHTML += `<div>${(payload && payload.player) || msg.player} answered: ${((payload && payload.correct) || msg.correct) ? '✔️':'❌'}</div>`;
+                        r.innerHTML += `<div>${(payload && payload.player) || msg.player} answered: ${((payload && payload.correct) || msg.correct) ? 'Γ£ö∩╕Å':'Γ¥î'}</div>`;
                     }else if(eventName === 'finished'){
                         const r = document.getElementById('results');
                         const resultsObj = (payload && (payload.results || payload)) || msg.results || msg;
@@ -279,3 +278,4 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+
